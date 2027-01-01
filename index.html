@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="light">
+<title>全球大宗商品互动地图 · 模拟数据</title>
+<style>
+:root{--ink:#132e38;--sub:#526977;--line:#d9e4e6;--paper:#f2f6f5;--teal:#006d67;--foam:#e0f4ee;--gold:#ffc568;--navy:#102f40;--round:17px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ol{margin:0}button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:9px;background:white;padding:8px 13px}
+button:hover{background:#edf7f5}button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #2491ca;outline-offset:3px}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+main{max-width:1370px;padding:24px 34px;margin:auto}
+header,.flex,.logo,.actions,.tabs,.bar,.score,.metric,.line,.legend,.years,.years button,.timebar,.tip,.sectionTitle{display:flex;align-items:center;gap:10px}
+header,.bar,.line,.sectionTitle,.timebar{justify-content:space-between;flex-wrap:wrap}
+header{padding:0 0 20px;border-bottom:1px solid #ccdcdc}.logo{gap:13px}.logo>svg{height:44px;width:44px}
+h1{font-size:clamp(20px,2.4vw,26px);letter-spacing:-.02em;line-height:1.28}.mini{letter-spacing:.24em;font-size:10px;font-weight:700;color:var(--teal);margin-bottom:3px}
+.actions{font-size:13px;flex-wrap:wrap}.badge{padding:6px 11px;border-radius:99px;color:#834d05;background:#fff1d4;border:1px solid #f3dfbb;font-weight:600}
+.bar{margin:17px 0}.tabs{gap:4px}.tabs button{display:flex;align-items:center;gap:7px;border-color:transparent;background:transparent;padding:8px 16px;white-space:nowrap;color:var(--sub);font-size:14px;font-weight:530}
+.tabs button:hover{background:#e5eeec}.tabs button[aria-pressed=true]{background:#0d5e59;color:#fff;box-shadow:0 3px 7px #083d3c16}
+.tabs svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+#products{padding:4px;background:white;border:1px solid var(--line);border-radius:13px}
+.filter{font-size:14px;color:var(--sub)}select{min-width:148px;color:var(--ink);padding-right:22px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:15px}
+.metric,.aside,.tablewrap{border:1px solid var(--line);border-radius:var(--round);background:white}
+.metric{padding:15px 20px;justify-content:space-between;min-width:0}.metric p,.note,footer,.metric small{color:var(--sub);font-size:13px}
+.metric b{font-size:29px;letter-spacing:-.02em;line-height:1.42;font-weight:680}.metric small{display:block;font-size:12px}
+.spark{width:38%;max-width:140px;min-width:56px;height:auto}
+.dashboard{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:15px;align-items:stretch}
+.map{border-radius:var(--round);position:relative;overflow:hidden;min-width:0;color:white;background:#0b2535;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 10px #0b253510}
+.map .sectionTitle{padding:18px 20px 10px}.map h2,h2{font-size:17px;line-height:1.45}.map .tabs{border:1px solid #335262;background:#0b202f;padding:3px;border-radius:10px;gap:2px}
+.map .tabs button{color:#b8cfdb;box-shadow:none;background:transparent;padding:5px 10px;font-size:13px;border-radius:7px}
+.map .tabs button:hover{color:white}.map .tabs button[aria-pressed=true]{background:#295364;color:#f1fffe}
+.map .tabs button:focus-visible,.map button:focus-visible{outline-color:#95fbec}.map .note{color:#a1bdce}
+#world{display:block;min-width:0;width:100%;height:auto;overflow:visible}.viewport{overflow:auto;scrollbar-width:thin;scrollbar-color:#427083 #0a2535}
+.pin{cursor:pointer;outline:none}.pin text{font-weight:620;fill:#f4fcff;stroke:#102e3e;stroke-width:5;paint-order:stroke;stroke-linejoin:round;font-size:17px}
+.pin .focus{opacity:0}.pin:hover .focus,.pin:focus-visible .focus{opacity:1}.pin:focus-visible{outline:none}.pin[aria-pressed=true] text{fill:#ffe4a6}
+.arc{fill:none;stroke-linecap:round}.legend{flex-wrap:wrap;align-items:center;justify-content:space-between;color:#b7d0da;font-size:12px;padding:8px 20px 17px;gap:6px}
+.key{display:inline-flex;gap:6px;align-items:center}.key i{width:9px;height:9px;background:#68e5d0;border-radius:99px}.key.out i{background:var(--gold)}
+.timebar{border-top:1px solid #2b4859;background:#112f40;padding:14px 18px;gap:8px;flex-wrap:nowrap}
+.timebar button{color:#b9d4df;border-color:transparent;background:transparent;font-size:13px}
+.timebar button:hover{background:#305262;color:#fff}
+#play{border:1px solid #436476;border-radius:8px;white-space:nowrap;padding:6px 10px;color:#ccebe7}
+.years{flex:1;gap:3px;justify-content:space-between}
+.years button{flex:1;justify-content:center;padding:6px 3px;font-weight:530}
+.years button[aria-pressed=true]{color:#112f40;background:#8aead9;font-weight:730}
+.aside{padding:21px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.kicker{color:var(--teal);font-size:12px;font-weight:670;letter-spacing:.09em}
+.aside h2{font-size:21px;margin:4px 0}.aside .note{font-size:13px}.aside .head{min-height:79px}
+#reset{border:none;padding:3px 0;background:none;color:var(--teal);font-size:13px}.aside .line{gap:6px}.aside .line strong{font-size:14px}
+#ranking{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:3px;min-height:231px}
+.rank{padding:7px 4px;border:0;display:block;width:100%;border-radius:7px;text-align:left}
+.rank:hover{background:#f0f7f6}.rank .line{font-size:14px}.rank .line b{font-weight:650}
+.track{margin-top:7px;height:6px;display:block;background:#edf2f3;border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:9px;background:#26978a}
+#insight{padding:12px 14px;background:#eff7f6;border-radius:10px;color:#375c5b;font-size:13px;line-height:1.7}
+.tablewrap{margin-top:16px;overflow:hidden}.tablewrap .sectionTitle{padding:17px 21px}
+.tablewrap .tabs{gap:0;background:var(--paper);padding:3px;border-radius:10px}.tablewrap .tabs button{padding:4px 12px;font-size:13px}
+.tablewrap .tabs button[aria-pressed=true]{box-shadow:0 1px 4px #24455614;background:white;color:var(--teal)}
+.tablewrap button#download{font-size:13px;color:var(--teal);padding:6px 10px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}th,td{padding:11px 22px;font-size:14px;border-top:1px solid #e8edee}
+th{color:var(--sub);font-size:13px;background:#f7faf9;font-weight:520}td:first-child,th:first-child{text-align:left}
+td button{border:none;padding:1px;background:none;font-weight:570;color:var(--teal)}tr.current{background:#edfaf5}tbody tr:hover{background:#f3f9f9}
+footer{padding:17px 4px 12px;line-height:1.75}
+dialog{background:white;color:var(--ink);width:min(500px,92vw);border:0;border-radius:18px;padding:24px;line-height:1.8}
+dialog::backdrop{background:#08233599}dialog p{color:#38515f;font-size:14px;margin-top:13px}
+@media(max-width:1080px){main{padding:20px}.dashboard{grid-template-columns:minmax(0,1fr) 285px}.aside{padding:16px;gap:10px}.map .sectionTitle{padding:15px}.metric{padding:15px}.timebar{padding:12px}.legend{padding:8px 15px 15px}#world{min-width:650px}}
+@media(max-width:920px){.dashboard{grid-template-columns:1fr}.aside{display:grid;grid-template-columns:1fr 1.4fr;grid-template-rows:auto 1fr;gap:12px 28px}.aside .head{min-height:auto}#ranking{grid-column:2;grid-row:1/3;min-height:0}#insight{align-self:start}.metric b{font-size:24px}.metric small{font-size:11px}.metric p{font-size:12px}.metric{gap:3px}.spark{min-width:0}.metrics{gap:8px}}
+@media(max-width:680px){main{padding:14px 12px}.logo>svg{width:36px;height:36px}.mini{font-size:9px}header{gap:12px;padding-bottom:13px}.actions{width:100%;justify-content:space-between}.bar{margin:13px 0;gap:9px}
+ #products{width:100%}.tabs button{padding:8px 4px;font-size:13px;gap:5px;justify-content:center;flex:1}#products svg{width:16px;height:16px}
+ .filter{width:100%;justify-content:space-between;gap:5px}.filter select{flex:1;min-width:0;font-size:14px}
+ .metrics{gap:6px}.metric{padding:11px 8px;display:block;border-radius:12px}.metric b{font-size:21px}.metric .spark{width:100%;max-width:116px;margin-top:3px;display:block;height:32px}
+ .metric small{font-size:10px}.metric p{font-size:12px}.map .sectionTitle{padding:13px;gap:8px}.map .tabs{width:100%}
+ .map h2{font-size:16px}.map .tabs button{padding:5px 6px}.timebar{flex-wrap:wrap}.years{flex:1 0 100%;gap:2px}.years button{font-size:12px}
+ .timebar #play{font-size:12px;min-width:100%}.legend{font-size:11px}.aside{display:flex;gap:12px}
+ .aside .head,#insight{width:100%}#ranking{gap:2px}.tablewrap .sectionTitle{padding:15px;gap:10px}th,td{padding:10px 15px}.tablewrap .flex{flex-wrap:wrap}.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:white;box-shadow:1px 0 var(--line)}
+ .tablewrap h2{width:100%}.tablewrap .flex{width:100%;justify-content:space-between}.viewport{border-block:1px solid #254153}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0e4d4c"/><g fill="none" stroke="#a6f1dd" stroke-width="1.65"><circle cx="24" cy="24" r="15.5"/><ellipse cx="24" cy="24" rx="7" ry="15.5"/><path d="M8.5 24H39.5M11 16Q24 21 37 16M11 32Q24 27 37 32"/></g><circle cx="35" cy="14" r="4.2" fill="#ffcf78" stroke="#0e4d4c" stroke-width="1.5"/></svg>
+<div><div class="mini">COMMODITY ATLAS</div><h1>全球大宗商品互动地图</h1></div></div>
+<div class="actions"><span class="badge">虚构地区 · 模拟数据</span><button id="about">数据说明</button></div>
+</header>
+<div class="bar"><nav id="products" class="tabs" aria-label="选择商品"></nav><label class="filter flex">查看范围<select id="region" aria-label="地区"></select></label></div>
+<section class="metrics" id="metrics" aria-label="供需概览与六年趋势"></section>
+<div class="dashboard">
+<section class="map">
+<div class="sectionTitle"><h2 id="mapTitle"></h2><nav class="tabs" id="layers" aria-label="地图图层"></nav></div>
+<div class="viewport" tabindex="0" aria-label="交互地图，窄屏可左右滑动">
+<svg id="world" viewBox="0 0 1000 472" aria-label="示意世界地图，选择圆点查看地区" role="group">
+<defs>
+<radialGradient id="sea"><stop stop-color="#173d4c"/><stop offset="1" stop-color="#0b2535"/></radialGradient>
+<linearGradient id="land" x2="0.3" y2="1"><stop stop-color="#34606b"/><stop offset="1" stop-color="#244858"/></linearGradient>
+<pattern id="grid" width="83.33" height="94.2" patternUnits="userSpaceOnUse" y="81.64"><path d="M83.33 0 H0 V94.2" stroke="#7797ad" stroke-width="1" fill="none" opacity=".19"/></pattern>
+<pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".85" fill="#8eadb0" opacity=".24"/></pattern>
+<!-- 自绘大陆轮廓，只作位置示意。 -->
+<path id="continents" fill-rule="evenodd" d="
+ M23 73L40 58 72 48 109 51 124 44 152 50 169 44 195 52 211 45 237 53 252 68 239 87 248 100 257 108 274 94 268 75 292 79 312 97 322 117 305 119 294 131 305 133 283 141 274 155 266 173 276 187 269 190 260 177 246 176 234 186 236 205 247 206 255 195 261 198 256 212 265 219 271 232 284 236 283 244 272 241 261 228 249 227 232 215 211 199 196 175 183 158 169 137 164 115 147 103 136 78 115 69 92 74 75 81 51 86 65 76 43 72Z
+ M190 181L199 198 207 208 202 205 193 194Z M268 201L282 202 293 211 279 208Z M297 210L310 211 316 216 304 217Z
+ M172 39L205 25 226 34 225 44 196 42Z M236 31L255 22 268 35 276 46 259 52 242 43Z M275 41L288 32 302 43 307 66 298 69 286 55Z
+ M294 25L332 13 387 13 422 26 399 42 392 66 372 75 356 90 339 83 331 61 313 50 316 35Z
+ M280 240L291 230 308 234 321 241 333 244 344 256 350 268 375 277 392 290 388 304 374 315 369 336 357 348 345 351 335 365 332 383 320 390 315 407 305 414 303 430 294 440 303 449 294 449 286 438 287 414 292 392 295 355 287 333 275 322 264 304 257 288 260 270 273 257Z
+ M457 69L473 65 480 70 466 76Z M471 106L479 98 482 112 486 124 474 125 478 116Z M463 114L470 110 470 121 463 122Z
+ M473 159L472 141 491 141 495 134 485 129 502 125 514 114 524 109 532 114 541 109 535 104 545 92 553 74 542 67 530 82 526 99 517 101 510 94 517 76 539 56 557 49 582 56 590 69 605 60 628 56 653 59 671 53 685 64 694 52 718 46 734 49 755 42 777 52 793 44 823 51 846 47 862 54 892 51 907 59 928 52 942 60 958 55 989 69 968 75 956 93 942 95 925 115 916 126 914 104 924 91 906 90 890 102 877 101 868 124 858 138 843 135 834 144 842 159 832 177 821 181 816 192 805 197 811 210 804 223 793 214 788 202 777 206 780 226 788 243 784 249 768 231 761 207 752 193 742 194 729 205 721 226 714 241 704 233 694 213 686 197 678 188 660 188 642 182 626 174 612 168 620 184 635 200 647 195 659 208 644 220 623 229 612 214 605 194 591 171 578 158 558 158 548 169 543 158 530 144 525 145 538 166 530 165 518 153 510 142 496 149 489 161Z
+ M477 174L506 161 522 169 524 180 550 186 559 182 589 190 596 207 606 222 616 240 638 233 626 250 607 268 605 286 611 302 603 317 595 321 590 345 571 369 551 377 537 370 528 347 530 330 521 308 525 297 515 273 494 274 476 266 458 243 453 225 459 202 471 195Z
+ M626 311L638 304 637 321 626 341 620 331Z M735 236L739 248 734 251 731 242Z
+ M856 156L870 145 878 127 880 139 874 153 861 163 851 164Z M887 119L893 123 890 131 882 126Z
+ M827 205L835 215 832 230 824 224Z M842 235L847 243 840 247 835 240Z
+ M765 244L779 254 792 272 784 271 773 260Z M794 280L817 282 832 287 819 290 799 286Z
+ M801 247L818 239 826 250 821 265 809 269 798 257Z M835 255L849 249 845 262 852 267 844 272 838 264 831 268Z
+ M868 248L884 245 906 256 923 262 928 274 906 269 894 263 889 270 879 262 864 261Z
+ M815 371L811 347 808 334 827 323 839 305 852 298 863 304 873 293 883 295 888 309 898 315 904 290 914 308 919 322 927 332 930 349 920 373 909 383 897 381 890 371 875 366 859 358 840 368 825 374Z
+ M901 394L916 392 912 403 905 406Z M957 395L972 384 970 396 963 402Z M943 416L955 401 962 405 946 424 935 426Z"/>
+</defs>
+<rect width="1000" height="472" fill="url(#sea)"/>
+<rect width="1000" height="472" fill="url(#grid)"/>
+<path d="M0 270H1000" stroke="#86bacc" opacity=".23" stroke-dasharray="4 7"/>
+<use href="#continents" fill="url(#land)" stroke="#537c88" stroke-width="1.2"/>
+<use href="#continents" fill="url(#dots)"/>
+<g id="connections"></g><g id="pins"></g>
+</svg></div>
+<div class="legend" id="legend"></div>
+<div class="timebar"><button id="play">▶ 播放年份</button><div id="years" class="years" role="group" aria-label="选择年份"></div></div>
+</section>
+<aside class="aside">
+<div class="head"><div class="line"><span class="kicker" id="scope"></span><button id="reset" hidden>返回全球</button></div><h2 id="rankTitle"></h2><p class="note" id="rankNote"></p></div>
+<div id="ranking"></div><p id="insight" aria-live="polite"></p>
+</aside>
+</div>
+<section class="tablewrap">
+<div class="sectionTitle"><h2 id="tableTitle">数据明细</h2><div class="flex"><nav id="tables" class="tabs" aria-label="明细表"></nav><button id="download">下载当前表格 ↓</button></div></div>
+<div class="scroll" tabindex="0" aria-label="可横向滚动的数据明细"><table id="data"></table></div>
+</section>
+<footer>所有地区、年份和数值均为虚构，单位为模拟单位。轮廓只作示意，不表示行政边界。连线表示模拟的起点和终点，不代表实际运输路线。</footer>
+<dialog id="details"><div class="line"><h2>如何阅读这张图</h2><button id="close">关闭</button></div>
+<p>四种商品、十个虚构地区、六个模拟年份。地图坐标只用于放置演示点，数量没有真实计量单位。所有数值均由内置算法生成。</p>
+<p>每个地区的产量加进口量，等于消费量加出口量。全球贸易量按出口汇总，每条流向只计一次。总产量与总消费量在这个模型中相等。</p>
+<p>选择地图圆点或下拉框查看地区。地区视图只保留相关连线，金色表示出口，青色表示进口。箭头指向接收地。卡片小图从左到右表示六个模拟年份，圆点标记所选年份。</p>
+<p>选择产量或消费量可查看地区排名，圆面积对应数值，大小只在当前视图内比较。表格可以离线导出为 CSV，文件中包含虚构数据标记。</p></dialog>
+<noscript>请使用支持 JavaScript 的浏览器离线打开此页。</noscript>
+</main>
+<script>
+// 所有名称、坐标、流量和供需值均为虚构示例。数量统一使用模拟单位。
+(function () {
+  "use strict";
+
+  const products = [
+    { id: "copper", name: "铜" },
+    { id: "wheat", name: "小麦" },
+    { id: "coffee", name: "咖啡" },
+    { id: "gas", name: "天然气" }
+  ];
+  const years = [2091, 2092, 2093, 2094, 2095, 2096];
+  const regions = [
+    { id: "A", name: "云杉湾", lon: -110, lat: 53 },
+    { id: "B", name: "红枫原", lon: -90, lat: 33 },
+    { id: "C", name: "青藤港", lon: -54, lat: -10 },
+    { id: "D", name: "雾岭",   lon: -69, lat: -33 },
+    { id: "E", name: "白桦湾", lon: 15, lat: 53 },
+    { id: "F", name: "金沙原", lon: 10, lat: 17 },
+    { id: "G", name: "晨星港", lon: 27, lat: -23 },
+    { id: "H", name: "琥珀岭", lon: 78, lat: 50 },
+    { id: "I", name: "月桂湾", lon: 110, lat: 27 },
+    { id: "J", name: "珊瑚原", lon: 135, lat: -25 }
+  ];
+
+  // local 按 A 到 J 排列，表示本地生产且在当地消费的基数。
+  // 每条边的两个字母依次为出发地和目的地。不同商品使用不同的虚构网络。
+  const scenarios = {
+    copper: {
+      local: [97, 225, 118, 106, 209, 87, 133, 171, 202, 129],
+      edges: { AB: 86, BD: 31, DC: 76, CA: 42, BE: 58, EF: 39, FC: 55,
+               CB: 63, FG: 21, GJ: 72, JI: 97, IH: 44, HF: 23, HE: 87 }
+    },
+    wheat: {
+      local: [221, 194, 147, 176, 207, 122, 111, 208, 182, 101],
+      edges: { AC: 69, CD: 39, DB: 71, BA: 91, BC: 47, CE: 58, EF: 95,
+               FB: 34, EG: 64, GI: 68, IH: 42, HE: 89, GJ: 25, JI: 77 }
+    },
+    coffee: {
+      local: [52, 91, 103, 72, 94, 89, 86, 47, 61, 43],
+      edges: { AB: 25, BC: 31, CD: 52, DA: 23, CF: 39, FG: 37, GC: 44, FE: 69,
+               EB: 41, BF: 33, EH: 22, HI: 21, IG: 16, GE: 68, IJ: 24, JH: 28 }
+    },
+    gas: {
+      local: [142, 217, 105, 152, 219, 123, 121, 178, 227, 95],
+      edges: { AD: 88, DC: 36, CB: 58, BA: 35, CE: 76, EG: 41, GF: 60,
+               FC: 27, BE: 113, FH: 106, HI: 120, IJ: 56, JG: 96, EH: 42 }
+    }
+  };
+
+  // 以平滑的周期变化和少量增长生成固定的六期样本，不依赖系统时钟或外部数据。
+  function vary(base, period, phase) {
+    const wave = Math.sin(phase * 1.71 + period * 0.83);
+    return Math.round(base * (1 + period * 0.02 + wave * 0.16));
+  }
+
+  function snapshot(productId, year) {
+    const product = products.findIndex(item => item.id === productId);
+    const period = years.indexOf(year);
+    if (product < 0 || period < 0) throw new RangeError("请选择示例中的商品与年份");
+    const { local, edges } = scenarios[productId];
+    const phase = product * 13;
+    const rows = regions.map((region, i) => {
+      const shared = vary(local[i], period, phase + i);
+      return { ...region, production: shared, consumption: shared, exports: 0, imports: 0 };
+    });
+    const byId = new Map(rows.map(row => [row.id, row]));
+    const flows = Object.entries(edges).map(([pair, base], i) => {
+      const [from, to] = pair;
+      const amount = vary(base, period, phase + i + regions.length);
+      // 一笔流量同时增加起点的生产、出口以及终点的进口、消费。
+      const origin = byId.get(from), destination = byId.get(to);
+      origin.production += amount;
+      origin.exports += amount;
+      destination.consumption += amount;
+      destination.imports += amount;
+      return { from, to, amount };
+    });
+    flows.sort((a, b) => b.amount - a.amount);
+    return { rows, flows };
+  }
+
+  for (const catalog of [products, regions, years]) {
+    catalog.forEach(item => Object.freeze(item));
+    Object.freeze(catalog);
+  }
+  const model = Object.freeze({ products, regions, years, snapshot });
+  globalThis.AtlasModel = model;
+  if (typeof module === "object" && module.exports) module.exports = model;
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const {products,regions,years,snapshot}=globalThis.AtlasModel;
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const pct=(n,total)=>(100*n/total).toFixed(1)+'%';
+const sum=(rows,k)=>rows.reduce((a,r)=>a+r[k],0);
+const field={production:'产量',consumption:'消费量',trade:'贸易流向'};
+const name=id=>regions.find(r=>r.id===id).name;
+const position=r=>[(180+r.lon)*1000/360,(86-r.lat)*3.14];
+const byID=Object.fromEntries(regions.map(r=>[r.id,r]));
+const icons={
+  copper:'M3 7 12 2l9 5v10l-9 5-9-5Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5',
+  wheat:'M3 21 16 8 M5 19Q1 14 5 11Q10 15 5 19 M10 14Q6 10 10 6Q14 10 10 14 M5 19Q10 23 14 19Q10 15 5 19 M10 14Q15 18 19 14Q15 10 10 14 M15 9Q14 3 21 3Q21 10 15 9',
+  coffee:'M4 20C-1 15 4 4 13 3S24 11 19 17Q11 24 4 20Z M5 20Q8 13 13 12T19 4',
+  gas:'M12 22C4 22 1 14 7 8Q7 13 10 12Q14 9 11 2C23 8 23 22 12 22Z M12 22Q7 19 13 13Q18 19 12 22'
+};
+let product='copper',year=2096,region='',layer='trade',table='flows',timer=null,exportRows=[];
+function tab(holder,items,selected,action) {
+  const host=el(holder);
+  if(!host.children.length) {
+    for(const [key,label] of items) {
+      const button=document.createElement('button');
+      button.dataset.key=key;
+      if(holder==='products') button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
+      button.append(document.createTextNode(label));
+      button.addEventListener('click',()=>action(key));
+      host.append(button);
+    }
+  }
+  for(const btn of host.children)btn.setAttribute('aria-pressed',String(btn.dataset.key===String(selected)));
+}
+function selectRegion(id){
+  region=id;
+  render();
+  if(region && el('world').clientWidth>el('world').parentElement.clientWidth){
+    const view=el('world').parentElement;
+    const x=position(byID[region])[0]*el('world').clientWidth/1000;
+    view.scrollLeft=Math.max(0,x-view.clientWidth/2);
+  }
+}
+function spark(values, color) {
+  const lo=Math.min(...values), hi=Math.max(...values), index=years.indexOf(year);
+  const points=values.map((v,i)=>[8+24*i,40-(v-lo)*31/(hi-lo||1)]);
+  const line=points.map(([x,y])=>x+','+y.toFixed(2)).join(' ');
+  return '<svg class="spark" viewBox="0 0 136 50" role="img" aria-label="六年趋势 '+values.join('、')+'">'+
+    '<polygon points="8,46 '+line+' 128,46" fill="'+color+'" opacity=".09"/>'+
+    '<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<circle cx="'+points[index][0]+'" cy="'+points[index][1]+'" r="4.5" stroke="white" stroke-width="2" fill="'+color+'"/></svg>';
+}
+function metrics(){
+  const all=years.map(y=>{
+    const {rows}=snapshot(product,y), focus=rows.find(r=>r.id===region);
+    return focus ? [focus.production,focus.consumption,focus.imports+focus.exports] :
+      [sum(rows,'production'),sum(rows,'consumption'),sum(rows,'exports')];
+  });
+  const titles=region?['地区产量','地区消费量','进出口合计']:['全球产量','全球消费量','全球贸易量'];
+  el('metrics').innerHTML=titles.map((title,i)=>{
+    const v=all.map(a=>a[i]), j=years.indexOf(year), change=j?(v[j]/v[j-1]-1)*100:0;
+    const note=j?'较上年 '+(change>0?'+':'')+change.toFixed(1)+'%':'模拟起始年';
+    return '<article class="metric"><div><p>'+title+'</p><b>'+fmt(v[j])+'</b><small>'+note+'</small></div>'+
+      spark(v,['#097e78','#426baf','#b16a17'][i])+'</article>';
+  }).join('');
+}
+function arc(f,idx,max) {
+  const [x1,y1]=position(byID[f.from]), [x2,y2]=position(byID[f.to]);
+  const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),bend=Math.min(78,d*.26);
+  const sign=dx>=0?1:-1;
+  const cx=(x1+x2)/2+dy*bend*sign/d,cy=(y1+y2)/2-dx*bend*sign/d;
+  const t=.62,u=1-t,x=u*u*x1+2*t*u*cx+t*t*x2,y=u*u*y1+2*t*u*cy+t*t*y2;
+  const angle=Math.atan2(u*(cy-y1)+t*(y2-cy),u*(cx-x1)+t*(x2-cx))*180/Math.PI;
+  const color=region ? (f.from===region?'#ffc568':'#58e9d3') : (idx===0?'#ffc568':'#6fe8d6');
+  const weight=f.amount/max, width=1.15+weight*4.2;
+  const label=name(f.from)+' → '+name(f.to)+' · '+fmt(f.amount)+' 模拟单位';
+  return '<g><title>'+label+'</title><path class="arc" d="M'+x1+' '+y1+' Q'+cx+' '+cy+' '+x2+' '+y2+
+    '" stroke="'+color+'" stroke-width="'+width+'" opacity="'+(region ? 0.95 : 0.36 + 0.52 * weight)+'"/>'+
+    '<path d="M-8 -6L8 0 -8 6 -5 0Z" transform="translate('+x+' '+y+') rotate('+angle+
+    ')" fill="'+color+'" stroke="#133442" stroke-width="1.2" stroke-linejoin="round"/></g>';
+}
+const labelOffsets={A:[-16,-29],B:[32,22],C:[33,4],D:[34,12],E:[-5,-30],F:[-31,2],G:[-29,19],H:[8,-32],I:[32,1],J:[-33,24]};
+function map(rows,flows,focus) {
+  const trade=layer==='trade', key=trade?'exports':layer;
+  const max=Math.max(...rows.map(r=>r[key]));
+  const connected=new Set(flows.flatMap(f=>[f.from,f.to]));
+  el('connections').innerHTML=trade?flows.map((f,i)=>arc(f,i,flows[0].amount)).reverse().join(''):'';
+  const pins=el('pins'), focused=document.activeElement?.dataset?.region;
+  pins.innerHTML=rows.map(r=>{
+    const [x,y]=position(r), selected=r.id===region;
+    const [ox,oy]=labelOffsets[r.id],anchor=ox<=-28?'end':ox>=28?'start':'middle';
+    const radius=trade?(selected?12:7.5):25*Math.sqrt(r[key]/max);
+    const color=selected?'#ffc568':trade?'#e0fbf9':layer==='production'?'#53e1c7':'#96c8ff';
+    const hint=r.name+' · '+(trade?'进口 '+r.imports+' / 出口 '+r.exports:field[layer]+' '+r[key]);
+    const alpha=focus&&trade&&!connected.has(r.id) ? 0.58 : 1;
+    return '<g class="pin" tabindex="0" role="button" data-region="'+r.id+'" aria-label="'+hint+
+      '" aria-pressed="'+selected+'" transform="translate('+x+' '+y+')" opacity="'+alpha+'"><title>'+hint+
+      '</title><circle class="focus" r="'+(radius+7)+'" fill="none" stroke="#fff" stroke-width="2"/>'+
+      '<circle r="'+(radius+4)+'" fill="'+color+'" fill-opacity=".17"/>'+
+      '<circle r="'+radius+'" stroke="'+(trade?'#123f48':color)+'" fill="'+color+'" fill-opacity="'+(trade?1:.65)+'" stroke-width="2.3"/>'+
+      '<circle r="2.6" fill="'+(trade?'#1c525c':'#fff')+'"/>'+
+      '<circle r="20" fill="transparent"/><text x="'+ox+'" y="'+(oy+5)+'" text-anchor="'+anchor+'">'+r.name+'</text></g>';
+  }).join('');
+  if(focused)pins.querySelector('[data-region="'+focused+'"]')?.focus({preventScroll:true});
+  const legend=trade? (focus?'进口流向':'其他流向'):'圆面积对应'+field[layer];
+  el('legend').innerHTML='<span class="key"><i></i>'+legend+'</span>'+
+    (trade?'<span class="key out"><i></i>'+(focus?'出口流向':'最大流向')+'</span><span>线越粗，流量越大</span>':'')+
+    '<span>点选地区 · 模拟单位</span>';
+  el('legend').querySelector('i').style.background=layer==='consumption'?'#96c8ff':'#68e5d0';
+}
+function ranked(rows,flows,focus) {
+  el('scope').textContent=focus?focus.name+' · '+year:'全球 · '+year;
+  el('reset').hidden=!focus;
+  const trade=layer==='trade';
+  const total=trade?sum(flows,'amount'):sum(rows,layer);
+  const ordered=trade?flows:rows.slice().sort((a,b)=>b[layer]-a[layer]);
+  const top=ordered[0],max=trade?top.amount:top[layer];
+  el('rankTitle').textContent=trade?(focus?'相关贸易流向':'主要贸易流向'):field[layer]+'排名';
+  el('rankNote').textContent=trade?(focus?'点击流向查看另一端':'点击流向查看接收地区'):'点击地区查看本地供需';
+  const list=el('ranking');
+  list.innerHTML=ordered.slice(0,5).map((r,i)=>{
+    const amount=trade?r.amount:r[layer], target=trade?(r.to===region?r.from:r.to):r.id;
+    const text=trade?name(r.from)+' → '+name(r.to):r.name;
+    return '<button class="rank" data-target="'+target+'"><span class="line"><span>'+text+
+      '</span><b>'+fmt(amount)+'</b></span><span class="track"><i style="width:'+(amount/max*100).toFixed(2)+'%;background:'+
+      (trade?(focus?r.from===region:i===0)?'#c7892a':'#208d83':layer==='consumption'?'#557fc6':'#208d83')+'"></i></span></button>';
+  }).join('');
+  const balance=focus?focus.exports-focus.imports:0;
+  const positionIndex=ordered.findIndex(r=>r.id===region)+1;
+  let sentence;
+  if(trade && focus)sentence='进口 '+focus.imports+'，出口 '+focus.exports+'。'+
+    (balance===0?'进出口相等。':(balance>0?'净出口 ':'净进口 ')+Math.abs(balance)+' 个模拟单位。');
+  else if(trade)sentence='最大流向为'+name(top.from)+' → '+name(top.to)+'，占全球贸易量的 '+pct(max,total)+'。';
+  else if(focus)sentence=focus.name+field[layer]+'占全球的 '+pct(focus[layer],total)+'，当前排名第 '+positionIndex+'。';
+  else sentence=top.name+field[layer]+'最高，占全球的 '+pct(max,total)+'。';
+  el('insight').textContent=sentence;
+}
+function chart(rows,flows,focus) {
+  const trade=table==='flows';
+  const ordered=rows.slice().sort((a,b)=>b[layer==='consumption'?'consumption':'production']-a[layer==='consumption'?'consumption':'production']);
+  const values=trade?flows.map(f=>[name(f.from),name(f.to),f.amount,pct(f.amount,sum(flows,'amount'))]):
+    ordered.map(r=>[r.name,r.production,r.consumption,r.imports,r.exports,r.exports-r.imports]);
+  const labels=trade?['出发地','接收地','流量',focus?'占该地区进出口合计':'占全球贸易量']:['地区','产量','消费量','进口','出口','净出口'];
+  el('tableTitle').textContent=(trade&&focus?focus.name:'全球')+' · '+(trade?'流向':'地区')+'明细';
+  const ids=trade?flows.map(f=>[f.from,f.to]):ordered.map(r=>[r.id]);
+  const cell=(v,id)=>id?'<button data-target="'+id+'">'+v+'</button>':String(v);
+  el('data').innerHTML='<thead><tr>'+labels.map(l=>'<th scope="col">'+l+'</th>').join('')+'</tr></thead><tbody>'+
+    values.map((row,i)=>'<tr'+(!trade && ids[i][0]===region?' class="current"':'')+'>'+
+      row.map((v,k)=>'<td>'+cell(v,ids[i][k])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+  const item=products.find(p=>p.id===product).name;
+  exportRows=[['数据性质','单位','商品','模拟年份','统计范围',...labels],...values.map(row=>
+    ['虚构示例','模拟单位',item,year,trade&&focus?focus.name:'全球',...row])];
+}
+function render(){
+  const {rows,flows}=snapshot(product,year);
+  const focus=rows.find(r=>r.id===region);
+  const routes=focus?flows.filter(f=>f.to===region||f.from===region):flows;
+  el('region').value=region;
+  el('mapTitle').textContent=products.find(p=>p.id===product).name+' · '+year+' 年 · '+(focus?focus.name:'全球');
+  tab('products',products.map(p=>[p.id,p.name]),product,k=>{product=k;render()});
+  tab('layers',[['trade','贸易流向'],['production','产量'],['consumption','消费量']],layer,k=>{
+    layer=k;table=k==='trade'?'flows':'regions';render();
+  });
+  tab('years',years.map(y=>[String(y),String(y)]),year,k=>{pause();year=Number(k);render()});
+  tab('tables',[['flows','流向表'],['regions','地区表']],table,k=>{table=k;render()});
+  metrics();map(rows,routes,focus);ranked(rows,routes,focus);chart(rows,routes,focus);
+}
+function pause(){
+  if(timer!==null)clearInterval(timer);
+  timer=null;el('play').textContent='▶ 播放年份';
+}
+function changeFromPin(e) {
+  const g=e.target.closest('[data-region]');
+  if(g)selectRegion(g.dataset.region===region?'':g.dataset.region);
+}
+function csv() {
+  return '\ufeff'+exportRows.map(row=>row.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+}
+function download(){
+  const file=new Blob([csv()],{type:'text/csv;charset=utf-8'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(file);
+  link.download=['simulated',product,year,table,table==='flows'&&region?region:'global'].join('-')+'.csv';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el('region').append(new Option('全球概览',''));
+for(const r of regions) el('region').append(new Option(r.name,r.id));
+el('region').addEventListener('change',e=>selectRegion(e.target.value));
+el('reset').addEventListener('click',()=>selectRegion(''));
+el('pins').addEventListener('click',changeFromPin);
+el('pins').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();changeFromPin(e)}
+});
+for(const id of ['ranking','data'])el(id).addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-target]');
+  if(btn)selectRegion(btn.dataset.target);
+});
+el('download').addEventListener('click',download);
+el('play').addEventListener('click',()=>{
+  if(timer!==null){pause();return}
+  const advance=()=>{year=years[(years.indexOf(year)+1)%years.length];render()};
+  el('play').textContent='Ⅱ 暂停播放';
+  advance();timer=setInterval(advance,1800);
+});
+el('about').addEventListener('click',()=>{pause();el('details').showModal()});
+el('close').addEventListener('click',()=>el('details').close());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+render();
+})();
+
+</script>
+</body>
+</html>
